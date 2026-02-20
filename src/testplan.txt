@@ -1,0 +1,114 @@
+================================================================================
+TEST PLAN: University ERP System
+================================================================================
+Project: University ERP (Java + Swing)
+Date: 2025-11-28
+Tester: Developer / QA
+Status: ALL TESTS PASSED (Lockout feature de-scoped)
+
+================================================================================
+1. TEST ENVIRONMENT & CREDENTIALS
+================================================================================
+Database: MySQL (Localhost:3306)
+DB Names: univ_auth, univ_erp
+Connection User: root
+Connection Pass: slava
+
+Test Accounts:
+- ADMIN:      admin1 / admin123
+- STUDENT:    stu1   / student123
+- INSTRUCTOR: inst1  / instructor123
+
+================================================================================
+2. ACCEPTANCE TESTS (FUNCTIONAL)
+================================================================================
+
+A. LOGIN & ROLES
+--------------------------------------------------------------------------------
+[PASS] 1. Login with wrong password is rejected (Shows "Invalid Credentials").
+[PASS] 2. Login with correct credentials opens the specific role Dashboard.
+[PASS] 3. Login as Admin opens Admin Dashboard.
+[PASS] 4. Login as Student opens Student Dashboard.
+[PASS] 5. Login as Instructor opens Instructor Dashboard.
+
+B. STUDENT FEATURES
+--------------------------------------------------------------------------------
+[PASS] 6. View Course Catalog (Code, Title, Instructor, Day/Time, Room).
+[PASS] 7. Register for a section with available seats -> Success.
+[PASS] 8. Verify registered section appears in "Manage Registrations" & "Timetable".
+[PASS] 9. Try to register for the same section again -> Blocked ("Already registered").
+[PASS] 10. Try to register for a full section (Capacity reached) -> Blocked ("Section Full").
+[PASS] 11. Drop a section -> Success (Removed from lists).
+[PASS] 12. Drop a section not enrolled in -> Blocked/Handled.
+[PASS] 13. Download Transcript (CSV) -> File created successfully.
+
+C. INSTRUCTOR FEATURES
+--------------------------------------------------------------------------------
+[PASS] 14. View "My Sections" -> Shows only sections assigned to this instructor.
+[PASS] 15. Enter Grades -> Select student, enter score, save -> Success.
+[PASS] 16. View Student Grades -> Shows recorded scores.
+[PASS] 17. View Class Statistics -> Shows Average/Max/Min scores.
+[PASS] 18. Attempt to access sections not assigned -> Blocked (UI restricts selection).
+
+D. ADMIN FEATURES
+--------------------------------------------------------------------------------
+[PASS] 19. Create new Student User (Auth DB + ERP DB Profile) -> Success.
+[PASS] 20. Create new Instructor User (Auth DB + ERP DB Profile) -> Success.
+[PASS] 21. Create new Course (Code, Title, Credits) -> Success.
+[PASS] 22. Create new Section (Assign Course, Instructor, Room, Capacity) -> Success.
+[PASS] 23. Remove a Section -> Success (Cascading delete of enrollments/grades handled).
+[PASS] 24. Toggle Maintenance Mode -> Banner appears/disappears on Main Frame.
+
+================================================================================
+3. SYSTEM ARCHITECTURE & SECURITY TESTS
+================================================================================
+
+A. DATABASE SEPARATION & PASSWORDS
+--------------------------------------------------------------------------------
+[PASS] 25. Passwords are stored in `univ_auth` ONLY.
+[PASS] 26. Passwords are stored as SHA-256 Hashes (Not plain text).
+[PASS] 27. `univ_erp` contains NO password data.
+[PASS] 28. Login authenticates against `univ_auth`, then loads profile from `univ_erp`.
+
+B. MAINTENANCE MODE BEHAVIOR
+--------------------------------------------------------------------------------
+[PASS] 29. When Maintenance is ON -> Main Frame shows Red Banner.
+[PASS] 30. Student: Attempt to Register -> Blocked ("System under maintenance").
+[PASS] 31. Student: Attempt to Drop -> Blocked.
+[PASS] 32. Instructor: Attempt to Add Grade -> Blocked.
+[PASS] 33. Admin: Can still login and toggle mode OFF.
+
+C. ACCESS CONTROL (NEGATIVE TESTS)
+--------------------------------------------------------------------------------
+[PASS] 34. Student cannot view/edit other students' data (Session isolation).
+[PASS] 35. Instructor cannot grade students in other instructors' sections.
+[PASS] 36. SQL Injection basic check (PreparedStatement used everywhere) -> Secure.
+
+D. EDGE CASES & DATA INTEGRITY
+--------------------------------------------------------------------------------
+[PASS] 37. Creating a section with negative capacity -> Handled (Spinner limits).
+[PASS] 38. Duplicate Enrollments -> Prevented by DB check.
+[PASS] 39. Deleting a Course/Section with enrolled students -> Handled (Cascade delete).
+
+================================================================================
+4. UI/UX & PERFORMANCE
+================================================================================
+[PASS] 40. App starts without crashing.
+[PASS] 41. Catalog loads ~100 courses (if seeded) under 2 seconds.
+[PASS] 42. Labels are clear, Error messages are friendly (e.g., "Section is FULL").
+[PASS] 43. Layouts (BorderLayout/GridLayout) resize gracefully.
+
+================================================================================
+5. OPTIONAL / BONUS FEATURES
+================================================================================
+[PASS] 44. Change Password Dialog (User can update their own password).
+[PASS] 45. CSV Export (Student Transcript).
+[N/A]  46. Account Lockout after 3 failures. (FEATURE DISABLED/REMOVED per requirements).
+
+================================================================================
+SUMMARY
+================================================================================
+Total Tests Run: 46
+Passed: 45
+N/A (Descoped): 1 (Account Lockout)
+Failed: 0
